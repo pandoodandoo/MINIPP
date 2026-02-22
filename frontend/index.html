@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>SecureX Control Panel</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        h2 { margin-top: 30px; }
+        input { margin: 5px; }
+        button { margin: 5px; }
+        .panel { border: 1px solid #ccc; padding: 10px; margin-top: 10px; }
+        ul { list-style-type: none; padding-left: 0; }
+    </style>
+</head>
+<body>
+
+<h1>SecureX Control Panel</h1>
+
+<!-- User Registration -->
+<div class="panel">
+<h2>Register User</h2>
+<input type="text" id="regUsername" placeholder="Username">
+<input type="password" id="regPassword" placeholder="Password">
+<input type="text" id="regRole" placeholder="Role (user/admin)">
+<button onclick="registerUser()">Register</button>
+</div>
+
+<!-- User Login -->
+<div class="panel">
+<h2>Login</h2>
+<input type="text" id="loginUsername" placeholder="Username">
+<input type="password" id="loginPassword" placeholder="Password">
+<button onclick="loginUser()">Login</button>
+<p id="loginResult"></p>
+</div>
+
+<!-- Update/Delete User -->
+<div class="panel">
+<h2>Update/Delete User</h2>
+<input type="text" id="modUsername" placeholder="Username">
+<input type="text" id="modRole" placeholder="New Role">
+<button onclick="updateUser()">Update Role</button>
+<button onclick="deleteUser()">Delete User</button>
+</div>
+
+<!-- Add/View Logs -->
+<div class="panel">
+<h2>Secure Logs</h2>
+<input type="text" id="logUser" placeholder="User">
+<input type="text" id="logAction" placeholder="Action">
+<input type="text" id="logStatus" placeholder="Status">
+<button onclick="addLog()">Add Log</button>
+<button onclick="getLogs()">Load Logs</button>
+<ul id="logsList"></ul>
+</div>
+
+<script>
+const BASE_URL = "http://127.0.0.1:5000";
+
+// -------- User Registration --------
+function registerUser() {
+    const username = document.getElementById("regUsername").value;
+    const password = document.getElementById("regPassword").value;
+    const role = document.getElementById("regRole").value;
+
+    fetch(`${BASE_URL}/register`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password, role })
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message || data.error));
+}
+
+// -------- User Login --------
+function loginUser() {
+    const username = document.getElementById("loginUsername").value;
+    const password = document.getElementById("loginPassword").value;
+
+    fetch(`${BASE_URL}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.message) {
+            document.getElementById("loginResult").textContent = `Logged in as ${username} (${data.role})`;
+        } else {
+            document.getElementById("loginResult").textContent = data.error;
+        }
+    });
+}
+
+// -------- Update User Role --------
+function updateUser() {
+    const username = document.getElementById("modUsername").value;
+    const role = document.getElementById("modRole").value;
+
+    fetch(`${BASE_URL}/update-role`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, role })
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message || data.error));
+}
+
+// -------- Delete User --------
+function deleteUser() {
+    const username = document.getElementById("modUsername").value;
+
+    fetch(`${BASE_URL}/delete-user`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username })
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message || data.error));
+}
+
+// -------- Add Log --------
+function addLog() {
+    const user = document.getElementById("logUser").value;
+    const action = document.getElementById("logAction").value;
+    const status = document.getElementById("logStatus").value;
+
+    fetch(`${BASE_URL}/add-log`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ user, action, status })
+    })
+    .then(res => res.json())
+    .then(data => alert(data.message));
+}
+
+// -------- Get Logs --------
+function getLogs() {
+    fetch(`${BASE_URL}/logs`)
+    .then(res => res.json())
+    .then(data => {
+        const logsList = document.getElementById("logsList");
+        logsList.innerHTML = "";
+        data.forEach(log => {
+            const li = document.createElement("li");
+            li.textContent = `${log.timestamp} - ${log.user} - ${log.action} - ${log.status}`;
+            logsList.appendChild(li);
+        });
+    });
+}
+</script>
+
+</body>
+</html>
